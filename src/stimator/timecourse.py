@@ -4,6 +4,7 @@ from io import StringIO
 from pathlib import Path
 
 import numpy as np
+from box import Box
 
 # from . import plots
 from .utils import _is_number, _is_sequence, _is_string
@@ -86,7 +87,7 @@ class SolutionTimeCourse:
         return self.data.__getitem__(key)
 
     def state_at(self, t):
-        """Retrieves a dict with values at a time point.
+        """Retrieves a Box with values at a time point.
 
         Interpolation may be necessary."""
         if t > self.t[-1] or t < self.t[0]:
@@ -104,7 +105,9 @@ class SolutionTimeCourse:
             y = yl + m * (t - tl)
         else:
             y = self.data[:, ileft]
-        return {x: float(value) for (x, value) in zip(self.names, y)}
+        v_dict = {x: float(value) for (x, value) in zip(self.names, y)}
+        v_dict["t"] = t
+        return Box(v_dict)
 
     def i_time(self, t):
         """Retrieves the closest index for time t."""
@@ -225,7 +228,7 @@ class SolutionTimeCourse:
         if len(header) == 0:
             header = ["t"]
             for i in range(1, nvars):
-                header.append("x%d" % i)
+                header.append(f"x{i}")
             if names is not None:
                 smallindx = min(len(header) - 1, len(names))
                 for i in range(smallindx):

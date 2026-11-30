@@ -1,13 +1,12 @@
-import pytest
-from pytest import approx
-
+from io import StringIO
 from pathlib import Path
 
-from io import StringIO
-from numpy import isnan, array
+import pytest
+from numpy import array, isnan
 from numpy.testing import assert_array_equal
+from pytest import approx
 
-from stimator import Solution, Solutions, read_tc, get_examples_path
+from stimator import Solution, Solutions, get_examples_path, read_tc
 from stimator.modelparser import read_model
 
 _DATADIR = get_examples_path()
@@ -92,7 +91,7 @@ def test_read_from(tc_1: StringIO):
 
 def test_read_str_orderByNames():
     sol = Solution().read_str(demodata)
-    sol.order_by_names("z y".split())
+    sol.order_by_names(["z", "y"])
     assert sol.names == ['z', 'y', 'x']
     assert sol.t[0] == 0.0
     assert sol.t[-1] == 0.6
@@ -118,7 +117,7 @@ def test_read_str_orderByNames2():
 
 def test_read_str_bad_order_by_names():
     sol = Solution().read_str(demodata)
-    sol.order_by_names("x bof z".split())
+    sol.order_by_names(["x", "bof", "z"])
     assert sol.names == ['x', 'z', 'y']
     assert sol.t[0] == 0.0
     assert sol.t[-1] == 0.6
@@ -206,12 +205,13 @@ def test_Solution_interface():
     assert s045['y'] == approx(0.7)
     assert s045['z'] == approx(0.8)
 
-    # init() and last(), return dictionaries
+    # init() and last(), return Box dictionaries
     sinit = sol.init
     assert isinstance(sinit, dict)
     assert sinit['x'] == approx(0.95)
     assert sinit['y'] == approx(0.0)
     assert sinit['z'] == approx(0.0)
+    assert sinit["t"] == approx(0.0)
     slast = sol.last
     assert isinstance(sinit, dict)
     assert isnan(slast['x'])
@@ -237,6 +237,36 @@ def test_Solution_interface():
     assert sol.data[0, 0] == 0.95
     assert sol.data[0, 3] == 0.4
     assert isnan(sol.data[-1, -1])
+
+
+def test_Solution_state_dotaccess():
+    sol = Solution().read_str(demodata)
+
+    # sol.t
+    assert sol.t[0] == 0.0
+    assert sol.t[-1] == 0.6
+    assert len(sol.t) == 8
+
+    # state_at(), returns Box dictionaries
+    s02 = sol.state_at(0.2)
+    assert isinstance(s02, dict)
+    assert isnan(s02.x)
+    assert isnan(s02.z)
+    assert s02.y == approx(0.2)
+    assert isinstance(s02.y, float)
+    assert isinstance(s02.y, float)
+    s045 = sol.state_at(0.45)  # linear interpolation
+    assert s045.x == approx(0.55)
+    assert s045.y == approx(0.7)
+    assert s045.z == approx(0.8)
+
+    # init() and last(), return Box dictionaries
+    sinit = sol.init
+    assert isinstance(sinit, dict)
+    assert sinit.x == approx(0.95)
+    assert sinit.y == approx(0.0)
+    assert sinit.z == approx(0.0)
+    assert sinit.t == approx(0.0)
 
 
 def test_Solution_transformation():
@@ -313,13 +343,13 @@ def test_Solution_clone_copy():
 
 def test_Solutions_construction_and_iadd():
     sols = Solutions(title='all time courses')
-    bcontext = True if sols else False
+    bcontext = bool(sols)
     assert not bcontext
     s = Solution(title='1st time course').read_str(demodata)
     sols += s
     s = Solution(title='2nd time course').read_str(demodata_noheader)
     sols += s
-    bcontext = True if sols else False
+    bcontext = bool(sols)
     assert bcontext
 
     print_1st_line = 't x y z'
@@ -334,7 +364,7 @@ def test_Solutions_indexing():
     sols += s
     s = Solution(title='2nd time course').read_str(demodata_noheader)
     sols += s
-    bcontext = True if sols else False
+    bcontext = bool(sols)
     assert bcontext
 
     one_sol = sols[0]
@@ -436,7 +466,7 @@ def test_readTCs_mixtypes(tc_1: StringIO):
     sol = Solution().read_from(tc_1)
     sol.title = 'the last one'
     tcs = read_tc(['TSH2b.txt', 'TSH2a.txt', demodata2, sol], _DATADIR,
-                  names="SDLTSH HTA".split(),
+                  names=["SDLTSH", "HTA"],
                   verbose=False)
     assert len(tcs) == 4
 
