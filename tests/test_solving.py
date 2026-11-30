@@ -1,5 +1,6 @@
-import pytest
 import numpy as np
+import pytest
+
 import stimator as st
 from stimator import dynamics as dyn
 from stimator.examples import models
@@ -135,7 +136,7 @@ def test_dXdt_strings(m: st.Model):
 def test_gen_canonical_symbmap(m: st.Model):
     symbmap = dyn._gen_canonical_symbmap(m)["s_table"]
     assert len(symbmap) == 7
-    for name in "A B V Km1 c2 v1.Km v1.V".split():
+    for name in ["A", "B", "V", "Km1", "c2", "v1.Km", "v1.V"]:
         assert name in symbmap
         assert symbmap[name].startswith("_symbol_Id")
 
@@ -178,7 +179,7 @@ def test_Jacobian_strings(m: st.Model):
 
 
 def test_dfdp_strings(m: st.Model):
-    parnames = "c2 v1.V".split()
+    parnames = ["c2", "v1.V"]
     dfdp_strs = dyn.dfdp_strings(m, parnames)
     nvars = len(m.varnames)
     assert len(dfdp_strs) == nvars
@@ -194,7 +195,7 @@ def test_dfdp_strings(m: st.Model):
 
 
 def test_dfdp_strings_with_unknown(m: st.Model):
-    parnames = "c3 v1.V".split()
+    parnames = ["c3", "v1.V"]
     dfdp_strs = dyn.dfdp_strings(m, parnames)
     nvars = len(m.varnames)
     assert len(dfdp_strs) == nvars
@@ -220,13 +221,13 @@ def test_gen_calc_symbmap(m: st.Model):
     # c2       --> 0.2
     # v1.Km    --> 1
     # v1.V     --> 1
-    for name in "A B".split():
+    for name in ["A", "B"]:
         assert name in symbmap
         assert symbmap[name].startswith("variables[")
-    for name in "vin".split():
+    for name in ["vin"]:
         assert name in symbmap
         assert symbmap[name].startswith("input_variables[")
-    for name in "V Km1 c2 v1.Km v1.V".split():
+    for name in ["V", "Km1", "c2", "v1.Km", "v1.V"]:
         assert name in symbmap
         assert isinstance(float(symbmap[name]), float)
 
@@ -242,13 +243,13 @@ def test_gen_calc_symbmap_with_uncertain(m: st.Model):
     # Km1      --> 1
     # v1.Km    --> 1
     # v1.V     --> 1
-    for name in "A B".split():
+    for name in ["A", "B"]:
         assert symbmap[name].startswith("variables[")
-    for name in "vin".split():
+    for name in ["vin"]:
         assert symbmap[name].startswith("input_variables[")
-    for name in "c2".split():
+    for name in ["c2"]:
         assert symbmap[name].startswith("m_Parameters[")
-    for name in "V Km1 v1.Km v1.V".split():
+    for name in ["V", "Km1", "v1.Km", "v1.V"]:
         assert isinstance(float(symbmap[name]), float)
 
 
@@ -312,7 +313,7 @@ def test_add_dSdt_to_model(m: st.Model):
     assert same_expr(dxdtstrs["A"], "-v1.V/(A + Km1)")
     assert same_expr(dxdtstrs["B"], "-B**3*V*c2 + v1.V/(A + Km1)")
     # after adding sensitivities
-    pars = "Km2 v1.V init.B".split()
+    pars = ["Km2", "v1.V", "init.B"]
     Snames = dyn.add_dSdt_to_model(m, pars)
     assert len(Snames) == 2 * 3
     assert ("A", "v1.V", "d_A_d_v1_V") in Snames
@@ -341,7 +342,7 @@ def test_solve(m_for_solving: st.Model):
 
 
 def test_solve_with_forcing_and_constraints(m_for_solving2: st.Model):
-    tc = m_for_solving2.solve(tf=50, outputs="A B C sum".split())
+    tc = m_for_solving2.solve(tf=50, outputs=["A", "B", "C", "sum"])
     after20 = tc.state_at(20)
     assert after20["sum"] == pytest.approx(1.0)
     assert 0.5 < after20["A"] < 0.6

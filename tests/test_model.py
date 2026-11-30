@@ -1,6 +1,6 @@
 import pytest
-from stimator import Model
-import stimator.model as model
+
+from stimator import Model, model
 
 
 def conservation(total, A):
@@ -86,7 +86,7 @@ def test_set_reaction2():
     assert isinstance(m.reactions.v1, model.Reaction)
     assert m.reactions.v1() == "p2*A/(p1+A)-B"
     assert m.reactions.v1(fully_qualified=True) == "v1.p2*A/(p1+A)-B"
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert check
 
 
@@ -108,7 +108,7 @@ def test_set_reaction2b():
     assert (m.reactions.v1.name) == 'v1'
     assert isinstance(m.reactions.v1, model.Reaction)
     assert m.reactions.v1() == "4*sqrt(A)/(p1+sin(A))-B"
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert check
 
 
@@ -120,7 +120,7 @@ def test_set_reaction2c():
     assert (m.reactions.v1.name) == 'v1'
     assert isinstance(m.reactions.v1, model.Reaction)
     assert m.reactions.v1() == "4*A*step(t,1.0)"
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert check
 
 
@@ -146,7 +146,7 @@ def test_set_reaction4():
     assert (m.reactions.v1.name) == 'v1'
     assert isinstance(m.reactions.v1, model.Reaction)
     assert m.reactions.v1() == "4*A/(p2+A)-B"
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert not check
 
 
@@ -158,7 +158,7 @@ def test_set_reaction5():
     assert (m.reactions.v1.name) == 'v1'
     assert isinstance(m.reactions.v1, model.Reaction)
     assert m.reactions.v1() == "4*A/(p1+A-B"
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert not check
 
 
@@ -170,7 +170,7 @@ def test_set_reaction6():
     assert (m.reactions.v1.name) == 'v1'
     assert isinstance(m.reactions.v1, model.Reaction)
     assert m.reactions.v1() == "1e100**10000 * 4*A/(p1+A)-B"
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert not check
 
 
@@ -245,7 +245,7 @@ def test_par_in_rates1():
     assert (m.reactions.v1.name) == 'v1'
     assert isinstance(m.reactions.v1, model.Reaction)
     assert m.reactions.v1() == "p2*A/(p1+A)-B"
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert check
     assert isinstance(m.parameters.v1.p1, model.ConstValue)
     assert (m.parameters.v1.p1.name) == "p1"
@@ -262,7 +262,7 @@ def test_par_in_rates1b():
     m.set_reaction('v1', "A->B", " p2*A/(p1+A)-B ", pars={'p1': 4})
     m.setp('p2', 3.0)
     m.setp('v1.p1', 5)
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert check
     with pytest.raises(AttributeError):
         assert (m.parameters.v1.p1.name) == "p1"
@@ -277,7 +277,7 @@ def test_par_in_rates1c():
     m.set_reaction('v1', "A->B", " p2*A/(p1+A)-B ", pars={'p1': 4})
     m.setp('p2', 3.0)
     m.setp('v1.p1', 5)
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert check
     with pytest.raises(AttributeError):
         assert (m.parameters.v1.p1.name) == "p1"
@@ -293,7 +293,7 @@ def test_par_in_rates1d():
         m.set_reaction('v1', "A->B", " p2*A/(p1+A)-B ", pars={'p1': 'bb'})
         m.setp('p2', 3.0)
         m.setp('v1.p1', 5)
-        check, msg = m.check_rates()
+        check, _msg = m.check_rates()
         assert check
         assert (m.parameters.v1.p1.name) == "p1"
         assert (m.parameters.p2.name) == "p2"
@@ -311,7 +311,7 @@ def test_par_from_rates1():
     assert (m.reactions.v2.name) == 'v2'
     assert isinstance(m.reactions.v1, model.Reaction)
     assert m.reactions.v2() == "2*v1.p1*B"
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert check
     assert len(m.parameters.v1) == 2
     assert 'p1' in m.parameters.v1
@@ -426,7 +426,7 @@ def test_transf1():
     assert (m.transformations.t2.name) == 't2'
     assert m.transformations.t1() == str(float(4))
     assert m.transformations.t2() == str(float(2.0))
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert check
 
 
@@ -439,7 +439,7 @@ def test_transf2():
     assert isinstance(m.transformations.t1, model.Transformation)
     assert (m.transformations.t1.name) == 't1'
     assert m.transformations.t1() == "p2*A/(p1+A)-B"
-    check, msg = m.check_rates()
+    check, _msg = m.check_rates()
     assert check
     assert isinstance(m.parameters.t1.p2, model.ConstValue)
     assert (m.parameters.t1.p2.name) == "p2"
@@ -794,7 +794,7 @@ def test_reassignment2():
     assert (m.reactions.v1.name) == 'v1'
     assert (m.reactions.v2.name) == 'v2'
     assert m.reactions.v1() == str(float(4)) + "*A"
-    assert m.reactions.v2() == str(float(2.0)) + "*B"
+    assert m.reactions.v2() == str(2.0) + "*B"
     check, msg = m.check_rates()
     assert check
     m.set_reaction('v2', "D->C", 2.0)
@@ -803,7 +803,7 @@ def test_reassignment2():
     assert (m.reactions.v1.name) == 'v1'
     assert (m.reactions.v2.name) == 'v2'
     assert m.reactions.v1() == str(float(4)) + "*A"
-    assert m.reactions.v2() == str(float(2.0)) + "*D"
+    assert m.reactions.v2() == str(2.0) + "*D"
     check, msg = m.check_rates()
     assert check
 

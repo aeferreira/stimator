@@ -1,6 +1,6 @@
 import pytest
 
-from stimator.modelparser import read_model, StimatorParserError
+from stimator.modelparser import StimatorParserError, read_model
 
 model_text = """
 #This is an example of a valid model:
